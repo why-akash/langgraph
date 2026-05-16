@@ -5,3 +5,7 @@ python-dotenv
 langchain-groq
 Ipython
 langchain-tavily
+
+#Rag
+pypdf
+pymupdf
