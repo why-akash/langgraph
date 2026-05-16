@@ -14,6 +14,9 @@ from datetime import datetime
 
 load_dotenv()
 
+os.environ["LANGSMITH_TRACING"] = "true"
+os.environ["LANGSMITH_PROJECT"] = "SupervisedMultiAgent"
+
 llm = ChatGroq(model="llama-3.1-8b-instant")
 
 ##State Defination 
@@ -136,7 +139,7 @@ def writer_agent(state: SupervisedState):
         Report compiled by Supervised Multi-Agent System
         """
     return {
-        "messages": [AIMessage(content="Writer has completed the report.")],
+        "messages": [AIMessage(content=final_report)],
         "final_report": final_report,
         "next_agent": "supervisor",
         "task_complete": True
@@ -238,9 +241,13 @@ for node in ["supervisor", "researcher", "analyst", "writer"]:
 
 graph = workflow.compile()
 
-png_data = graph.get_graph().draw_mermaid_png()
+response = graph.invoke({"messages": [HumanMessage(content="What is the impact of AI on the job market?")]})
 
-with open("langgraph.png", "wb") as f:
-    f.write(png_data)
+for m in response["messages"]:
+    m.pretty_print()
+# png_data = graph.get_graph().draw_mermaid_png()
 
-print("Graph saved as langgraph.png")
+# with open("langgraph.png", "wb") as f:
+#     f.write(png_data)
+
+# print("Graph saved as langgraph.png")
